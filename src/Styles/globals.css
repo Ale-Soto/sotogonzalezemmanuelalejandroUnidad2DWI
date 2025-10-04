@@ -1,0 +1,192 @@
+/* styles/globals.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Estilos personalizados */
+@layer base {
+  body {
+    /* Dark bright theme variables applied via Tailwind utilities + custom vars */
+    @apply bg-gray-900 text-white;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Palette variables for the dark bright theme */
+    --bg: #030617; /* page background */
+    --panel: rgba(10,17,28,0.85); /* panels */
+    --muted: #94a3b8; /* muted copy */
+    --text: #e6f0ff; /* primary text */
+    --accent-1: #06b6d4; /* cyan */
+    --accent-2: #7c3aed; /* violet */
+    --glass: rgba(255,255,255,0.04);
+    background-color: var(--bg);
+    color: var(--text);
+  }
+}
+
+@layer components {
+  .glass-effect {
+    @apply bg-white/10 backdrop-blur-md border border-white/20;
+  }
+  
+  .gradient-border {
+    @apply border border-transparent bg-gradient-to-r from-cyan-400 to-violet-600 bg-clip-padding;
+  }
+}
+
+/* Asegurar que el dashboard ocupe toda la pantalla */
+.App {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Dashboard grid layout (table-like) */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  padding: 1rem;
+}
+
+@media (min-width: 1024px) {
+  /* left column 25% - right column 75% */
+  .dashboard-grid {
+    grid-template-columns: 320px 1fr;
+    align-items: start;
+  }
+}
+
+/* Left panel */
+.dashboard-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dashboard-left .bg-white {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  /* panels use dark translucent background in dark theme */
+  background-color: var(--panel);
+  color: var(--text);
+  border-color: rgba(255,255,255,0.04);
+  padding: 1.5em; /* increased padding */
+}
+
+/* Right panel */
+.dashboard-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.visual-area {
+  /* major portion of the right side */
+  min-height: 60vh;
+}
+
+.visual-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-color: rgba(255,255,255,0.06);
+  padding: 1.5em; /* increased padding */
+}
+
+.tools-area {
+  min-height: 18vh;
+  padding: 1.5em; /* increased padding */
+}
+
+/* Panels */
+.bg-white {
+  /* override Tailwind white utility for panel backgrounds to fit dark theme */
+  background-color: var(--panel);
+  color: var(--text);
+}
+
+.rounded-lg {
+  border-radius: 0.5rem;
+}
+
+.border {
+  border-width: 1px;
+}
+
+.shadow-sm {
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+/* Headings and microcopy */
+h1, h2, h3, h4 {
+  color: var(--text);
+}
+
+.text-sm-muted {
+  color: var(--muted);
+}
+
+/* Buttons consistent look */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg,var(--accent-2),var(--accent-1));
+  color: white;
+  box-shadow: 0 6px 18px rgba(124,58,237,0.12);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.06);
+  color: var(--text);
+}
+
+/* Table-like separators for visual clarity */
+
+/* Improve canvas container */
+.visual-panel canvas {
+  border-radius: 0.375rem;
+  background: linear-gradient(180deg, rgba(6,182,212,0.02), transparent 40%);
+}
+
+/* ToolPanel compact grid */
+.tools-area .grid-cols-3 {
+  grid-template-columns: repeat(3,1fr);
+}
+
+/* Responsive tweaks */
+@media (max-width: 1023px) {
+  .visual-area { min-height: 40vh; }
+  .tools-area { min-height: 0; }
+}
+
+/* Accessibility: focus states */
+button:focus {
+  outline: 2px solid rgba(124,58,237,0.18);
+  outline-offset: 2px;
+}
+
+/* Hover states */
+button:hover {
+  transform: translateY(-1px);
+}
+
+/* Small helpers for contrast */
+.muted { color: var(--muted); }
+.accent { color: var(--accent-1); }
