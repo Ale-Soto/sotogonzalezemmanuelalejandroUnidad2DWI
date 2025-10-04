@@ -1,12 +1,14 @@
-import React from 'react';
-import Dashboard from './Components/Dashboard';
-import './Styles/globals.css';
+import ScrollZoomSection from "./Components/ScrollZoomSection";
 
 function App() {
   return (
-    <div className="App">
-      <Dashboard />
-    </div>
+    <>
+      <ScrollZoomSection />
+      <div style={{ height: "150vh"}}>
+        <h2 style={{ color: "white", textAlign: "center", paddingTop: "4rem" }}>
+        </h2>
+      </div>
+    </>
   );
 }
 
