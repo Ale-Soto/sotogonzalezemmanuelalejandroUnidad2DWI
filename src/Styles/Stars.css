@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.stars {
+  position: fixed;
+  inset: 0;               /* equivale a top/left/right/bottom: 0 */
+  width: 100%;
+  height: 100%;
+  background: black;
+  z-index: 0;
+  pointer-events: none;   /* evita bloquear clics; mejora UX */
+  contain: strict;        /* hint de rendimiento */
+}
+
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 2s infinite;
+  will-change: opacity;   /* optimiza la animación */
+}
+
+.shooting-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  animation: shooting-star 3s infinite;
+  will-change: transform, opacity; /* mueve a compositor (GPU) */
+}
+
+/* Usa translate3d para que el navegador lo suba a la GPU */
+@keyframes shooting-star {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100vw, 100vh, 0);
+    opacity: 0;
+  }
+}
+
+/* Respeta usuarios con reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .star, .shooting-star {
+    animation: none !important;
+  }
+}
