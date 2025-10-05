@@ -1,4 +1,5 @@
 import React from 'react';
+import '../Styles/globals.css';
 
 const ToolPanel = ({ results, onToolAction }) => {
   const tools = [

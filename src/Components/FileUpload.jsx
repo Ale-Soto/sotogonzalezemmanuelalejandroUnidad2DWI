@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import '../Styles/globals.css';
 
 const FileUpload = ({ onFileUpload, isAnalyzing }) => {
   const fileInputRef = useRef(null);
