@@ -13,10 +13,11 @@
     "npm": "10.x"
   },
   "dependencies": {
-    "express": "^4.21.1",
     "gsap": "^3.13.0",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "vite": "^7.1.7",
+    "@vitejs/plugin-react": "^5.0.4"
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
