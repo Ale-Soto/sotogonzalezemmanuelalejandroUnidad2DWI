@@ -1,12 +1,12 @@
 
 import React, { useEffect, useRef } from "react";
-import Dashboard from './Dashboard';
+import NasaDashboard from './NasaDashboard';
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Stars from "./Stars";
-import '../Styles/globals.css';
 import "../Styles/scrollZoom.css";
 import "../Styles/Stars.css";
+import "../Styles/globals.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -52,7 +52,7 @@ const ScrollZoomSection = () => {
       </div>
       <div className="content">
         <div className="hero-content">
-         <Dashboard />
+         <NasaDashboard />
         </div>
       </div>
     </div>
