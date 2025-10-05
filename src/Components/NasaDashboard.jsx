@@ -27,99 +27,111 @@ export default function NasaDashboard() {
   };
 
   return (
-    <div className="stars-bg">
-      <main className="shell">
-        <header className="topbar">
-          <h1 className="title">NASA Data Explorer</h1>
-          <p className="subtitle">Visualize mission data by upload files</p>
-        </header>
+    <main className="shell">
+      {/* HEADER */}
+      <header className="topbar">
+        <h1 className="title">NASA Data Explorer</h1>
+        <p className="subtitle">Visualize mission data by upload files</p>
+      </header>
 
-        <section className="grid-outer">
-          {/* PANEL IZQUIERDO */}
-          <aside className="glass-panel left-pane">
-            <h2 className="h2">Mission Data Upload</h2>
-            <p className="muted">Visualize data by uploading files</p>
+      {/* LAYOUT 25% / 75% */}
+      <section className="grid-outer">
+        {/* IZQUIERDA 25% */}
+        <aside className="glass-panel panel-gradient panel-glow left-pane">
+          <h2 className="h2">Mission Data Upload</h2>
+          <p className="muted">Visualize data by uploading files</p>
 
-            <div className={`upload-block ${loading ? "loading-pulse" : ""}`}>
-              <button
-                type="button"
-                className="btn-upload"
-                onClick={triggerUpload}
-                aria-busy={loading}
-                aria-disabled={loading}
-              >
-                {loading ? "Uploading..." : "Upload File"}
-              </button>
-              <input
-                ref={inputRef}
-                type="file"
-                accept=".csv,.xlsx"
-                multiple
-                onChange={handleFiles}
-                style={{ display: "none" }}
-              />
-            </div>
-
-            <div className="file-list">
-              {(files.length ? files : ["File 4", "File 3", "File 2", "File 1"]).map(
-                (it, idx) => {
-                  const label = typeof it === "string" ? it : it.name;
-                  return (
-                    <div key={idx} className="file-item">
-                      <span className="file-name">{label}</span>
-                    </div>
-                  );
-                }
-              )}
-            </div>
-          </aside>
-
-          {/* PANEL DERECHO */}
-          <section className="right-pane">
-            {/* GRÁFICA */}
-            <div className="glass-panel graph-pane">
-              <div className="panel-head">
-                <h2 className="h2">Light Curve Analysis</h2>
-                {!hasData && !loading && (
-                  <span className="hint">Upload data to begin</span>
-                )}
-                {loading && <span className="hint">Loading data…</span>}
-              </div>
-
-              <div className={`graph-surface ${!hasData ? "skeleton" : ""}`}>
-                <canvas id="lightcurve" />
-              </div>
-            </div>
-
-            {/* HERRAMIENTAS */}
-            <div
-              className={`glass-panel tools-pane ${
-                !hasData ? "tools-disabled" : ""
-              }`}
+          <div className={`upload-block ${loading ? "loading-pulse" : ""}`}>
+            <button
+              type="button"
+              className="btn-upload"
+              onClick={triggerUpload}
+              aria-busy={loading}
+              aria-disabled={loading}
             >
-              <div className="tools-grid">
-                {[
-                  "Zoom In",
-                  "Zoom Out",
-                  "Reset",
-                  "Share",
-                  "Download",
-                  "Clear",
-                ].map((label, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    className="tool-btn"
-                    aria-disabled={!hasData}
-                  >
-                    <span className="tool-label">{label}</span>
-                  </button>
-                ))}
-              </div>
+              <span className="icon cloud" aria-hidden="true" />
+              <span className="btn-title">
+                {loading ? "Uploading..." : "Upload File"}
+              </span>
+              <span className="btn-sub">.csv, .xlsx</span>
+            </button>
+            <input
+              ref={inputRef}
+              type="file"
+              accept=".csv,.xlsx"
+              multiple
+              onChange={handleFiles}
+              style={{ display: "none" }}
+            />
+          </div>
+
+          <div className="file-list" role="list" aria-label="Uploaded files">
+            {(files.length ? files : ["File 4", "File 3", "File 2", "File 1"]).map(
+              (it, idx) => {
+                const label = typeof it === "string" ? it : it.name;
+                return (
+                  <div key={idx} className="file-item" role="listitem" tabIndex={0}>
+                    <span className="file-name">{label}</span>
+                  </div>
+                );
+              }
+            )}
+          </div>
+        </aside>
+
+        {/* DERECHA 75% (70/30) */}
+        <section className="right-pane">
+          {/* 70%: GRÁFICA */}
+          <div className="glass-panel panel-gradient panel-glow graph-pane">
+            <div className="panel-head">
+              <h2 className="h2">Light Curve Analysis</h2>
+              {!hasData && !loading && (
+                <span className="hint">Upload data to begin</span>
+              )}
+              {loading && <span className="hint">Loading data…</span>}
             </div>
-          </section>
+
+            <div className={`graph-surface ${loading ? "skeleton" : ""}`}>
+              {!hasData && !loading && (
+                <div className="graph-empty">
+                  <span className="icon cloud" aria-hidden="true" />
+                  <p>Upload data to begin</p>
+                </div>
+              )}
+              <canvas id="lightcurve" aria-label="Light curve plot area" />
+            </div>
+          </div>
+
+          {/* 30%: HERRAMIENTAS */}
+          <div
+            className={`glass-panel panel-gradient panel-glow tools-pane ${
+              !hasData ? "tools-disabled" : ""
+            }`}
+          >
+            <div className="tools-grid">
+              {[
+                { icon: "plus", label: "Zoom In" },
+                { icon: "minus", label: "Zoom Out" },
+                { icon: "reset", label: "Reset" },
+                { icon: "share", label: "Share" },
+                { icon: "download", label: "Download" },
+                { icon: "trash", label: "Clear" },
+              ].map((t, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className="tool-btn"
+                  aria-disabled={!hasData}
+                  title={t.label}
+                >
+                  <span className={`icon ${t.icon}`} aria-hidden="true" />
+                  <span className="tool-label">{t.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
