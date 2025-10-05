@@ -1,4 +1,5 @@
 import ScrollZoomSection from "./Components/ScrollZoomSection";
+import NasaDashboard from "./Components/NasaDashboard";
 
 function App() {
   return (
