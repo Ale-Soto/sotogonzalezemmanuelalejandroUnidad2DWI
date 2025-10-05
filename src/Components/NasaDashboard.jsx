@@ -107,12 +107,12 @@ export default function NasaDashboard() {
           >
             <div className="tools-grid">
               {[
-                { icon: "plus", label: "Zoom In" },
-                { icon: "minus", label: "Zoom Out" },
-                { icon: "reset", label: "Reset" },
-                { icon: "share", label: "Download Format" },
+                { icon: "zoom_in", label: "Zoom In" },
+                { icon: "zoom_out", label: "Zoom Out" },
+                { icon: "refresh", label: "Reset" },
+                { icon: "description", label: "Download Format" },
                 { icon: "download", label: "Download" },
-                { icon: "trash", label: "Clear" },
+                { icon: "delete", label: "Clear" },
               ].map((t, i) => (
                 <button
                   key={i}
@@ -121,7 +121,7 @@ export default function NasaDashboard() {
                   aria-disabled={!hasData}
                   title={t.label}
                 >
-                  <span className={`icon ${t.icon}`} aria-hidden="true" />
+                  <span className="material-icons" aria-hidden="true">{t.icon}</span>
                   <span className="tool-label">{t.label}</span>
                 </button>
               ))}
