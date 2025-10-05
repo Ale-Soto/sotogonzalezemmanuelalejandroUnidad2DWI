@@ -48,9 +48,8 @@ export default function NasaDashboard() {
             >
               <span className="icon cloud" aria-hidden="true" />
               <span className="btn-title">
-                {loading ? "Uploading..." : "Upload File"}
+                {loading ? "Uploading..." : "Upload File (.csv)"}
               </span>
-              <span className="btn-sub">.csv</span>
             </button>
             <input
               ref={inputRef}
@@ -81,10 +80,6 @@ export default function NasaDashboard() {
           {/* 70%: GRÁFICA */}
           <div className="glass-panel panel-gradient panel-glow graph-pane">
             <div className="panel-head">
-              <h2 className="h2">Light Curve Analysis</h2>
-              {!hasData && !loading && (
-                <span className="hint">Upload data to begin</span>
-              )}
               {loading && <span className="hint">Loading data…</span>}
             </div>
 
