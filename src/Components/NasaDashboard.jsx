@@ -14,22 +14,69 @@ export default function NasaDashboard() {
 
   const triggerUpload = () => inputRef.current?.click();
 
-  const handleFiles = (e) => {
+  const handleFiles = async (e) => {
     const f = Array.from(e.target.files || []);
     if (!f.length) return;
     setLoading(true);
-    // simulate a 10s API call (changed from 1.2s)
-    setTimeout(() => {
+
+    // enforce a minimum loading duration (ms)
+    const minDuration = 10000;
+    const start = Date.now();
+
+    // send the first selected file to the API endpoint as FormData
+    const apiUrl = 'https://api-irregularity-ac3e8a012b73.herokuapp.com/api/predict/from_csv';
+    const fileToSend = f[0];
+
+    try {
+      const form = new FormData();
+      form.append('file', fileToSend);
+
+      // simple timeout for the fetch (60s)
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        body: form,
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        throw new Error(`Server responded ${res.status} ${text}`);
+      }
+
+      // try to parse JSON; if the API returns non-json this will throw and go to catch
+      const data = await res.json().catch(() => null);
+
+      // ensure minimum duration before updating UI
+      const elapsed = Date.now() - start;
+      const wait = Math.max(0, minDuration - elapsed);
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+
+      // append uploaded file meta (and response if present) to file list
       setFiles((prev) => [
-        ...f.map((file, i) => ({
-          id: `${Date.now()}-${i}`,
-          name: file.name || `File ${i + 1}`,
-        })),
+        { id: `${Date.now()}-0`, name: fileToSend.name || `File 1`, response: data },
         ...prev,
       ]);
-      setLoading(false);
       setHasData(true);
-    }, 10000);
+      // keep console log for debugging during development
+      console.log('CSV uploaded, server response:', data);
+    } catch (err) {
+      // if an error happened, still wait the remaining minimum duration before clearing loading
+      const elapsed = Date.now() - start;
+      const wait = Math.max(0, minDuration - elapsed);
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+
+      console.error('Upload failed', err);
+      // minimal user feedback
+      alert('Upload failed: ' + (err.message || 'Network error'));
+    } finally {
+      setLoading(false);
+      // clear input so same file can be selected again
+      if (inputRef.current) inputRef.current.value = '';
+    }
   };
 
   const requestCloseSyntax = () => {
