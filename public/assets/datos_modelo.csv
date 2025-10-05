@@ -1,2 +1,1 @@
-
-kepler_object_of_interest_name, disposition_score, false_positive_not_transit, false_positive_stellar_eclipse, false_positive_contamination, false_positive_ephemeris_match, orbital_perod, impact_parameter, transit_duration, transit_depth, planet_radius, equilibrium_temperature, incident_flux, model_signal_to_radio, effective_temperature, surface_gravity, stellar_radius
+kepoi_name,koi_score,koi_fpflag_nt,koi_fpflag_ss,koi_fpflag_co,koi_fpflag_ec,koi_period,koi_impact,koi_duration,koi_depth,koi_prad,koi_teq,koi_insol,koi_model_snr,koi_steff,koi_slogg,koi_srad
