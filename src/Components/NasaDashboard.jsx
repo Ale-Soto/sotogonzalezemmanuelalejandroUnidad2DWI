@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import "../Styles/dashboard.css";
+import FileUpload from "./FileUpload";
 
 export default function NasaDashboard() {
   const inputRef = useRef(null);
@@ -13,6 +14,7 @@ export default function NasaDashboard() {
     const f = Array.from(e.target.files || []);
     if (!f.length) return;
     setLoading(true);
+    // simulate a 10s API call (changed from 1.2s)
     setTimeout(() => {
       setFiles((prev) => [
         ...f.map((file, i) => ({
@@ -23,13 +25,93 @@ export default function NasaDashboard() {
       ]);
       setLoading(false);
       setHasData(true);
-    }, 1200);
+    }, 10000);
   };
 
+  // base phrases used as source texts
+  const basePhrases = [
+    'Analizando Datos',
+    'Leyendo CSV',
+    'Modelo pensando...',
+    'Procesando información',
+    'Cargando modelo',
+    'Validando estructura',
+    'Calculando resultados',
+    'Preparando respuesta',
+  ];
+
+  // how many phrases to show simultaneously (change this number to increase/decrease density)
+  const phrasesCount = 18; // increase to show more at once
+
+  // generate an array of active phrases with randomized positions/sizes/delays
+  // ensure phrases are not tightly overlapped by enforcing a minimum vertical gap
+  const fonts = [
+    'Inter, system-ui, -apple-system, sans-serif',
+    'Roboto, system-ui, -apple-system, sans-serif',
+    'Poppins, system-ui, -apple-system, sans-serif',
+    'Montserrat, system-ui, -apple-system, sans-serif',
+    'Playfair Display, serif',
+    'Oswald, sans-serif',
+    'Bebas Neue, cursive',
+    'Abril Fatface, cursive',
+    'Lobster, cursive',
+    'Anton, sans-serif',
+    'Righteous, cursive',
+    'Helvetica, Arial, sans-serif',
+  ];
+
+  const minGap = 4; // minimum vertical gap in percent between phrases
+  const takenTops = [];
+
+  const generatedPhrases = Array.from({ length: phrasesCount }).map((_, i) => {
+    const text = basePhrases[i % basePhrases.length];
+
+    // pick a top position that isn't too close to existing ones
+    let top = 5 + Math.round(Math.random() * 90);
+    let attempts = 0;
+    while (
+      takenTops.some((t) => Math.abs(t - top) < minGap) &&
+      attempts < 10
+    ) {
+      top = 5 + Math.round(Math.random() * 90);
+      attempts += 1;
+    }
+    takenTops.push(top);
+
+    // wider font size range for variety
+    const fontSize = +(0.6 + Math.random() * 1.8).toFixed(2); // 0.6..2.4rem
+    const opacity = +(0.35 + Math.random() * 0.65).toFixed(2);
+    const duration = +(2.2 + Math.random() * 2.8).toFixed(2);
+    const delay = +(Math.random() * 2.5).toFixed(2);
+    // pick a random font for each phrase so visuals vary
+    const fontFamily = fonts[Math.floor(Math.random() * fonts.length)];
+    const fontWeight = [300, 400, 600, 700][Math.floor(Math.random() * 4)];
+    return { text, top, fontSize, opacity, duration, delay, fontFamily, fontWeight };
+  });
+
+  const ShootingTextSmall = ({ text, delay, duration, top, fontSize, opacity, fontFamily, fontWeight }) => (
+    <div
+      className="absolute whitespace-nowrap pointer-events-none"
+      style={{
+        top: `${top}%`,
+        left: '-140%',
+        fontSize: `${fontSize}rem`,
+        color: '#ffffff',
+        opacity: opacity,
+        fontFamily: fontFamily,
+        fontWeight: fontWeight,
+        animation: `shootRight ${duration}s linear ${delay}s infinite`,
+        textShadow: '0 1px 1px rgba(0,0,0,0.25)'
+      }}
+    >
+      {text}
+    </div>
+  );
+
   return (
-    <main className="shell">
+    <main className="shell mb-10">
       {/* HEADER */}
-      <header className="topbar">
+      <header className="topbar mb-10">
         <h1 className="title">NASA Data Explorer</h1>
         <p className="subtitle">Visualize mission data by upload files</p>
       </header>
@@ -61,7 +143,7 @@ export default function NasaDashboard() {
               style={{ display: "none" }}
             />
           </div>
-
+          {/* <FileUpload /:> */}
           <div className="file-list" role="list" aria-label="Uploaded files">
             {(files.length ? files : ["File 4", "File 3", "File 2", "File 1"]).map(
               (it, idx) => {
@@ -89,6 +171,31 @@ export default function NasaDashboard() {
             </div>
 
             <div className={`graph-surface ${loading ? "skeleton" : ""}`}>
+              <style>{`
+                @keyframes shootRight {
+                  0% { left: -120%; opacity: 0 }
+                  10% { opacity: var(--max-opacity, 1) }
+                  90% { opacity: var(--max-opacity, 1) }
+                  100% { left: 120%; opacity: 0 }
+                }
+              `}</style>
+
+              {loading && (
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                  {generatedPhrases.map((p, i) => (
+                    <ShootingTextSmall
+                      key={i}
+                      text={p.text}
+                      delay={p.delay}
+                      duration={p.duration}
+                      top={p.top}
+                      fontSize={p.fontSize}
+                      opacity={p.opacity}
+                    />
+                  ))}
+                </div>
+              )}
+
               {!hasData && !loading && (
                 <div className="graph-empty">
                   <span className="icon cloud" aria-hidden="true" />
