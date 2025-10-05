@@ -8,10 +8,8 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = 3000;
 
-// Servir archivos estáticos del build
 app.use(express.static(path.join(__dirname, "dist")));
 
-// Cualquier ruta (React Router) redirige a index.html
 app.get("*", (_, res) => {
   res.sendFile(path.join(__dirname, "dist", "index.html"));
 });
