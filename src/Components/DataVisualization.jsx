@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useCallback } from 'react';
+import '../Styles/globals.css';
 
 const DataVisualization = ({ data, isAnalyzing, results }) => {
   const chartRef = useRef(null);

@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import FileUpload from './FileUpload';
 import DataVisualization from './DataVisualization';
 import ToolPanel from './ToolPanel';
+import '../Styles/globals.css';
 
 // Small TopBar component: replaced title + Run button with a round profile image container
 const TopBar = () => (
