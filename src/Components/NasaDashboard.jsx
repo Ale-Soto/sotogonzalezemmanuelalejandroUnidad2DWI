@@ -91,11 +91,12 @@ export default function NasaDashboard() {
         // trigger automatic download of the raw CSV as predicciones.py
         if (parsedAsCsv && sanitized) {
           try {
-            const blob = new Blob([sanitized], { type: 'text/plain;charset=utf-8' });
+            // use CSV mime type and .csv extension
+            const blob = new Blob([sanitized], { type: 'text/csv;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'predicciones.py';
+            a.download = 'predicciones.csv';
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -447,27 +448,65 @@ function PredictionCounts({ data }) {
   const candPct = Math.round((cand / total) * 100);
   const falsPct = 100 - candPct;
 
+  // helper to decide if we can show internal label (avoid tiny text)
+  const showLabelInSegment = (pct) => pct >= 12;
+
   return (
-    <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-      <div style={{ width: 220 }}>
-        <div style={{ height: 24, background: 'rgba(255,255,255,0.06)', borderRadius: 6, overflow: 'hidden', display: 'flex' }}>
-          {/* Blue segment: candidates */}
-          <div style={{ width: `${candPct}%`, height: '100%', background: 'linear-gradient(90deg,#3b82f6,#1c7be6)' }} />
-          {/* Red segment: false */}
-          <div style={{ width: `${falsPct}%`, height: '100%', background: 'linear-gradient(90deg,#ef4444,#dc2626)' }} />
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20, width: '100%' }}>
+      <div style={{ width: 420, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ width: '100%', background: 'linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))', padding: 12, borderRadius: 10, boxShadow: '0 6px 18px rgba(2,6,23,0.45)' }}>
+          <div style={{ height: 28, background: 'rgba(255,255,255,0.04)', borderRadius: 8, overflow: 'hidden', display: 'flex', alignItems: 'center' }}>
+            {/* Blue segment: candidates */}
+            <div
+              style={{
+                width: `${candPct}%`,
+                height: '100%',
+                background: 'linear-gradient(90deg,#3b82f6,#1c7be6)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'width 450ms ease',
+                color: '#fff',
+                fontWeight: 600,
+                fontSize: 12,
+              }}
+            >
+              {showLabelInSegment(candPct) ? `${candPct}%` : null}
+            </div>
+            {/* Red segment: false */}
+            <div
+              style={{
+                width: `${falsPct}%`,
+                height: '100%',
+                background: 'linear-gradient(90deg,#ef4444,#dc2626)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'width 450ms ease',
+                color: '#fff',
+                fontWeight: 600,
+                fontSize: 12,
+              }}
+            >
+              {showLabelInSegment(falsPct) ? `${falsPct}%` : null}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, width: '100%' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span style={{ width: 10, height: 10, background: 'linear-gradient(90deg,#3b82f6,#1c7be6)', borderRadius: 3, display: 'inline-block' }} />
+              <small style={{ color: '#dbeafe' }}>candidates: {cand} ({candPct}%)</small>
+            </div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span style={{ width: 10, height: 10, background: 'linear-gradient(90deg,#ef4444,#dc2626)', borderRadius: 3, display: 'inline-block' }} />
+              <small style={{ color: '#fee2e2' }}>false: {fals} ({falsPct}%)</small>
+            </div>
+          </div>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
-          <small>candidates: {cand} ({candPct}%)</small>
-          <small>false: {fals} ({falsPct}%)</small>
+
+        <div style={{ marginTop: 12, width: '100%', display: 'flex', justifyContent: 'center' }}>
+          
         </div>
-      </div>
-      <div style={{ flex: 1 }}>
-        <svg width="180" height="80" viewBox="0 0 180 80">
-          <rect x="20" y={80 - (cand / total) * 60 - 10} width="40" height={(cand / total) * 60 + 10} fill="#3b82f6" />
-          <rect x="100" y={80 - (fals / total) * 60 - 10} width="40" height={(fals / total) * 60 + 10} fill="#ef4444" />
-          <text x="40" y="75" fontSize="10" textAnchor="middle" fill="#fff">Candidates</text>
-          <text x="120" y="75" fontSize="10" textAnchor="middle" fill="#fff">False</text>
-        </svg>
       </div>
     </div>
   );
@@ -510,8 +549,30 @@ function ModelComparison() {
         <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', height: 140 }}>
           {models.map(m => (
             <div key={m.name} style={{ flex: 1, textAlign: 'center' }}>
-              <div style={{ height: `${(m.efficiency / maxEff) * 100}%`, background: m.name === 'IrregularityIA' ? '#06b6d4' : '#ef4444', borderRadius: 6 }} />
-              <div style={{ marginTop: 8, fontSize: 34 }}><small>{m.name}</small></div>
+              <div style={{ height: `${(m.efficiency / maxEff) * 100}%`, background: m.name === 'IrregularityIA' ? '#06b6d4' : '#d33df5', borderRadius: 6 }} />
+              <div style={{ marginTop: 8, fontSize: 34 }}>
+                <small style={{
+                  display: 'inline-block',
+                  background: m.name === 'IrregularityIA'
+                    ? 'linear-gradient(90deg,#06b6d4,#3b82f6)'
+                    : 'linear-gradient(90deg,#e39df2,#d33df5)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                  position: 'relative',
+                  fontWeight: 700,
+                  textShadow: '0 2px 8px rgba(0,0,0,0.45)'
+                }}>
+                  {/* subtle textured overlay */}
+                  <span style={{
+                    backgroundImage: 'repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0 2px, rgba(255,255,255,0) 2px 6px)',
+                    WebkitBackgroundClip: 'text',
+                    backgroundClip: 'text',
+                    color: 'transparent',
+                    display: 'inline-block'
+                  }}>{m.name}</span>
+                </small>
+              </div>
             </div>
           ))}
         </div>
