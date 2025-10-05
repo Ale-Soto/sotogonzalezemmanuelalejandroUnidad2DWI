@@ -1,8 +1,12 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import "../Styles/dashboard.css";
+import SyntaxModal from "./SyntaxModal.jsx";
 import FileUpload from "./FileUpload";
 
 export default function NasaDashboard() {
+  const [showSyntax, setShowSyntax] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const closeTimeoutRef = useRef(null);
   const inputRef = useRef(null);
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -27,6 +31,26 @@ export default function NasaDashboard() {
       setHasData(true);
     }, 10000);
   };
+
+  const requestCloseSyntax = () => {
+    setIsClosing(true);
+    // wait for animation (300ms) then hide
+    closeTimeoutRef.current = setTimeout(() => {
+      setShowSyntax(false);
+      setIsClosing(false);
+      closeTimeoutRef.current = null;
+    }, 300);
+  };
+
+  // cleanup any pending close timeout when component unmounts
+  useEffect(() => {
+    return () => {
+      if (closeTimeoutRef.current) {
+        clearTimeout(closeTimeoutRef.current);
+        closeTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   // base phrases used as source texts
   const basePhrases = [
@@ -126,9 +150,30 @@ export default function NasaDashboard() {
   return (
     <main className="shell mb-10">
       {/* HEADER */}
-      <header className="topbar mb-10">
-        <h1 className="title">NASA Data Explorer</h1>
-        <p className="subtitle">Visualize mission data by upload files</p>
+      <header className="topbar mb-10 grid-outer">
+        <div className="left-pane">
+          <h1 className="title">NASA Data Explorer</h1>
+          <p className="subtitle">Visualize mission data by upload files</p>
+        </div>
+        <div className="right-pane" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+          <button
+            type="button"
+            className="btn-syntax"
+            onClick={() => {
+              // open immediately (cancel any pending close)
+              if (closeTimeoutRef.current) {
+                clearTimeout(closeTimeoutRef.current);
+                closeTimeoutRef.current = null;
+              }
+              setIsClosing(false);
+              setShowSyntax(true);
+            }}
+            aria-label="Syntax"
+            style={{ padding: '0.5rem 0.9rem', borderRadius: 6 }}
+          >
+            Syntax
+          </button>
+        </div>
       </header>
 
       {/* LAYOUT 25% / 75% */}
@@ -146,9 +191,8 @@ export default function NasaDashboard() {
               >
                 <span className="icon cloud" aria-hidden="true" />
                 <span className="btn-title">
-                  {loading ? "Uploading..." : "Upload File"}
+                  {loading ? "Uploading..." : "Upload File (.csv)"}
                 </span>
-                <span className="btn-sub">.csv</span>
               </button>
 
               {/* <a
@@ -192,13 +236,6 @@ export default function NasaDashboard() {
         <section className="right-pane">
           {/* 70%: GRÁFICA */}
           <div className="glass-panel panel-gradient panel-glow graph-pane">
-            <div className="panel-head">
-              <h2 className="h2">Light Curve Analysis</h2>
-              {!hasData && !loading && (
-                <span className="hint">Upload data to begin</span>
-              )}
-              {loading && <span className="hint">Loading data…</span>}
-            </div>
 
             <div className={`graph-surface ${loading ? "skeleton" : ""}`}>
               <style>{`
@@ -280,6 +317,9 @@ export default function NasaDashboard() {
           </div>
         </section>
       </section>
+      {showSyntax && (
+        <SyntaxModal requestCloseSyntax={requestCloseSyntax} isClosing={isClosing} />
+      )}
     </main>
   );
 }
