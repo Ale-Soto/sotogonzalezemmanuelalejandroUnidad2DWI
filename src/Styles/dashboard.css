@@ -29,7 +29,7 @@ body{
 /* === Layout 25% / 75% === */
 .grid-outer{
   display:grid;
-  grid-template-columns: 40% 60%;   /* left column ~40% for upload, right column ~60% for content */
+  grid-template-columns: 30% 70%;   /* left column ~40% for upload, right column ~60% for content */
   gap:1rem;
   align-items:start; /* don't stretch children vertically to prevent clipping */
 }
@@ -37,7 +37,7 @@ body{
 /* right-pane: inside this area split into graph (80%) and tools-aside (20%) */
 .right-pane{
   display:grid;
-  grid-template-columns: 80% 20%;
+  grid-template-columns: 70% 30%;
   gap:1rem;
   align-items:start;
   /* remove forced min-height so panels size naturally and don't get cut off */
@@ -169,10 +169,10 @@ body{
 }
 
 /* === Herramientas (30%) === */
-.tools-pane{ display:flex; flex-direction:column; align-items:stretch; }
-.tools-grid{
+/* .tools-pane{ display:flex; flex-direction:column; align-items:stretch; } */
+/* .tools-grid{
   display:flex; flex-direction:column; gap:12px; width:100%;
-}
+} */
 .tool-btn{
   display:flex; flex-direction:row; align-items:center; justify-content:flex-start;
   gap:12px; min-height:56px; padding:10px 16px;
@@ -188,11 +188,22 @@ body{
   transform: translateY(-1px);
 }
 .tool-btn .material-icons {
-  font-size: 20px;
-  opacity: 0.9;
+  display:inline-flex;
+  align-items:left;
+  justify-content:left;
+  width:28px;
+  height:28px;
+  font-size:18px;
+  line-height:1;
+  opacity: 0.95;
 }
-.tool-btn[aria-disabled="true"]{ opacity:.6; pointer-events:none; }
-.tool-label{ font-size:13px; font-weight: 500; }
+/* .tool-btn[aria-disabled="true"]{ opacity:.6; pointer-events:none; }
+.tool-label {
+  font-size:13px;
+  font-weight:500;
+  text-align:left;
+  display:block;
+} */
 
 /* === Iconos minimal (CSS puro) === */
 .icon{ width:24px; height:24px; position:relative; display:inline-block; }
@@ -243,4 +254,14 @@ body{
   .right-pane{ grid-template-rows: auto auto; min-height:auto; }
   .upload-actions{ flex-direction:column; }
   .upload-actions .btn-upload, .btn-download{ width:100%; }
+}
+
+/* Hide scrollbars visually but keep scrolling functional */
+.graph-surface, .graph-surface * {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.graph-surface::-webkit-scrollbar, .graph-surface *::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+  width: 0; height: 0;
 }

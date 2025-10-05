@@ -238,9 +238,9 @@ export default function NasaDashboard() {
 
           {/* 30%: HERRAMIENTAS */}
           <div
-            className={`glass-panel panel-gradient panel-glow tools-pane ${
-              !hasData ? "tools-disabled" : ""
-            }`}
+            className={`glass-panel panel-gradient panel-glow tools-pane ${!hasData ? "tools-disabled" : ""
+              }`}
+            style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}
           >
             <div className="tools-grid">
               {[
@@ -257,15 +257,23 @@ export default function NasaDashboard() {
                   <button
                     key={i}
                     type="button"
-                    className="tool-btn"
+                    className={`tool-btn inline-flex items-center px-3 py-2 rounded-md w-full text-left ${disabled ? 'opacity-40 pointer-events-none' : 'hover:bg-white/3'}`}
                     aria-disabled={disabled}
                     title={t.label}
-                    onClick={isDownloadFormat ? handleDownloadTemplate : () => { /* placeholder for future actions */ }}
+                    onClick={isDownloadFormat ? handleDownloadTemplate : () => { }}
                     data-action={t.label}
                   >
-                    <span className="material-icons" aria-hidden="true">{t.icon}</span>
-                    <span className="tool-label">{t.label}</span>
+                    {/* Icono */}
+                    <span className="inline-flex items-center justify-center w-9 h-9 bg-white/5 rounded-md mr-3 flex-shrink-0">
+                      <span className="material-icons text-sm" aria-hidden="true" style={{ lineHeight: 1 }}>
+                        {t.icon}
+                      </span>
+                    </span>
+
+                    {/* Label alineado a la izquierda */}
+                    <span className="tool-label flex-1 text-left block">{t.label}</span>
                   </button>
+
                 );
               })}
             </div>
