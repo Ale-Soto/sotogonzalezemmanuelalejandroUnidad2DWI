@@ -15,31 +15,31 @@ const ScrollZoomSection = () => {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.timeline({
-        scrollTrigger: {
-          trigger: ".wrapper",
-          start: "top top",
-          end: "+=150%",
-          pin: true,
-          scrub: true,
-          markers: false,
-        }
-      })
-      .to(".image-container img", {
-        scale: 2,
-        z: 350,
-        transformOrigin: "center center",
-        ease: "power1.inOut"
-      })
-      .to(
-        ".hero-content",
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 1,
-          ease: "power2.inOut"
-        },
-        "<"
-      );
+          scrollTrigger: {
+            trigger: ".wrapper",
+            start: "top top",
+            end: "+=150%",
+            pin: true,
+            scrub: true,
+            markers: false,
+          }
+        })
+        .to(".image-container img", {
+          scale: 2,
+          z: 350,
+          transformOrigin: "center center",
+          ease: "power1.inOut"
+        })
+        .to(
+          ".hero-content",
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 1,
+            ease: "power2.inOut"
+          },
+          "<"
+        );
     }, wrapperRef);
     return () => ctx.revert();
   }, []);
