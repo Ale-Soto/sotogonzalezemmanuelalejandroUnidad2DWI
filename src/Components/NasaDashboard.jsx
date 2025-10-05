@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import "../styles/dashboard.css";
+import "../Styles/dashboard.css";
 
 export default function NasaDashboard() {
   const inputRef = useRef(null);
@@ -38,9 +38,6 @@ export default function NasaDashboard() {
       <section className="grid-outer">
         {/* IZQUIERDA 25% */}
         <aside className="glass-panel panel-gradient panel-glow left-pane">
-          <h2 className="h2">Mission Data Upload</h2>
-          <p className="muted">Visualize data by uploading files</p>
-
           <div className={`upload-block ${loading ? "loading-pulse" : ""}`}>
             <button
               type="button"
@@ -53,12 +50,12 @@ export default function NasaDashboard() {
               <span className="btn-title">
                 {loading ? "Uploading..." : "Upload File"}
               </span>
-              <span className="btn-sub">.csv, .xlsx</span>
+              <span className="btn-sub">.csv</span>
             </button>
             <input
               ref={inputRef}
               type="file"
-              accept=".csv,.xlsx"
+              accept=".csv"
               multiple
               onChange={handleFiles}
               style={{ display: "none" }}
@@ -113,7 +110,7 @@ export default function NasaDashboard() {
                 { icon: "plus", label: "Zoom In" },
                 { icon: "minus", label: "Zoom Out" },
                 { icon: "reset", label: "Reset" },
-                { icon: "share", label: "Share" },
+                { icon: "share", label: "Download Format" },
                 { icon: "download", label: "Download" },
                 { icon: "trash", label: "Clear" },
               ].map((t, i) => (
