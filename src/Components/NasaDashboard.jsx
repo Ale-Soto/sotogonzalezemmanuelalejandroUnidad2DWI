@@ -108,6 +108,21 @@ export default function NasaDashboard() {
     </div>
   );
 
+  // download template handler (used by 'Download Format' tool button)
+  const handleDownloadTemplate = () => {
+    try {
+      const a = document.createElement('a');
+      a.href = '/assets/datos_modelo.csv';
+      a.download = 'datos_modelo.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch {
+      // fallback: navigate to file URL
+      window.location.href = '/assets/datos_modelo.csv';
+    }
+  };
+
   return (
     <main className="shell mb-10">
       {/* HEADER */}
@@ -121,19 +136,34 @@ export default function NasaDashboard() {
         {/* IZQUIERDA 25% */}
         <aside className="glass-panel panel-gradient panel-glow left-pane">
           <div className={`upload-block ${loading ? "loading-pulse" : ""}`}>
-            <button
-              type="button"
-              className="btn-upload"
-              onClick={triggerUpload}
-              aria-busy={loading}
-              aria-disabled={loading}
-            >
-              <span className="icon cloud" aria-hidden="true" />
-              <span className="btn-title">
-                {loading ? "Uploading..." : "Upload File"}
-              </span>
-              <span className="btn-sub">.csv</span>
-            </button>
+            <div className="upload-actions">
+              <button
+                type="button"
+                className="btn-upload"
+                onClick={triggerUpload}
+                aria-busy={loading}
+                aria-disabled={loading}
+              >
+                <span className="icon cloud" aria-hidden="true" />
+                <span className="btn-title">
+                  {loading ? "Uploading..." : "Upload File"}
+                </span>
+                <span className="btn-sub">.csv</span>
+              </button>
+
+              {/* <a
+                className="btn-download"
+                href="/assets/datos_modelo.csv"
+                download="datos_modelo.csv"
+                role="button"
+                aria-label="Download template CSV"
+              >
+                <span className="icon download" aria-hidden="true" />
+                <span className="btn-title">Download template</span>
+                <span className="btn-sub">.csv</span>
+              </a> */}
+            </div>
+
             <input
               ref={inputRef}
               type="file"
@@ -220,18 +250,24 @@ export default function NasaDashboard() {
                 { icon: "description", label: "Download Format" },
                 { icon: "download", label: "Download" },
                 { icon: "delete", label: "Clear" },
-              ].map((t, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className="tool-btn"
-                  aria-disabled={!hasData}
-                  title={t.label}
-                >
-                  <span className="material-icons" aria-hidden="true">{t.icon}</span>
-                  <span className="tool-label">{t.label}</span>
-                </button>
-              ))}
+              ].map((t, i) => {
+                const isDownloadFormat = t.label === 'Download Format';
+                const disabled = !hasData && !isDownloadFormat; // allow download format regardless of hasData
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    className="tool-btn"
+                    aria-disabled={disabled}
+                    title={t.label}
+                    onClick={isDownloadFormat ? handleDownloadTemplate : () => { /* placeholder for future actions */ }}
+                    data-action={t.label}
+                  >
+                    <span className="material-icons" aria-hidden="true">{t.icon}</span>
+                    <span className="tool-label">{t.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
