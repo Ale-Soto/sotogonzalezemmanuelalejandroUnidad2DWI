@@ -181,33 +181,18 @@ export default function NasaDashboard() {
         {/* IZQUIERDA 25% */}
         <aside className="glass-panel panel-gradient panel-glow left-pane">
           <div className={`upload-block ${loading ? "loading-pulse" : ""}`}>
-            <div className="upload-actions">
-              <button
-                type="button"
-                className="btn-upload"
-                onClick={triggerUpload}
-                aria-busy={loading}
-                aria-disabled={loading}
-              >
-                <span className="icon cloud" aria-hidden="true" />
-                <span className="btn-title">
-                  {loading ? "Uploading..." : "Upload File (.csv)"}
-                </span>
-              </button>
-
-              {/* <a
-                className="btn-download"
-                href="/assets/datos_modelo.csv"
-                download="datos_modelo.csv"
-                role="button"
-                aria-label="Download template CSV"
-              >
-                <span className="icon download" aria-hidden="true" />
-                <span className="btn-title">Download template</span>
-                <span className="btn-sub">.csv</span>
-              </a> */}
-            </div>
-
+            <button
+              type="button"
+              className="btn-upload"
+              onClick={triggerUpload}
+              aria-busy={loading}
+              aria-disabled={loading}
+            >
+              <span className="icon cloud" aria-hidden="true" />
+              <span className="btn-title">
+                {loading ? "Uploading..." : "Upload File (.csv)"}
+              </span>
+            </button>
             <input
               ref={inputRef}
               type="file"
@@ -236,6 +221,9 @@ export default function NasaDashboard() {
         <section className="right-pane">
           {/* 70%: GRÁFICA */}
           <div className="glass-panel panel-gradient panel-glow graph-pane">
+            <div className="panel-head">
+              {loading && <span className="hint">Loading data…</span>}
+            </div>
 
             <div className={`graph-surface ${loading ? "skeleton" : ""}`}>
               <style>{`
