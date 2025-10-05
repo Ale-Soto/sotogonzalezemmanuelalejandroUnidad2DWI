@@ -36,7 +36,7 @@ export default function NasaDashboard() {
     setLoading(true);
 
     // enforce a minimum loading duration (ms)
-    const minDuration = 10000;
+    const minDuration = 20000;
     const start = Date.now();
 
     // send the first selected file to the API endpoint as FormData
@@ -67,10 +67,12 @@ export default function NasaDashboard() {
       const rawText = await res.text();
       const sanitized = rawText ? rawText.replace(/^\uFEFF/, '') : '';
       let data;
+      let parsedAsCsv = false;
       try {
         data = JSON.parse(sanitized);
       } catch {
         data = parseCSV(sanitized);
+        parsedAsCsv = true;
       }
 
       // ensure minimum duration before updating UI
@@ -86,6 +88,22 @@ export default function NasaDashboard() {
       // if we have parsed CSV array, set parsedData to switch to visualization view
       if (Array.isArray(data) && data.length) {
         setParsedData(data);
+        // trigger automatic download of the raw CSV as predicciones.py
+        if (parsedAsCsv && sanitized) {
+          try {
+            const blob = new Blob([sanitized], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'predicciones.py';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+          } catch (e) {
+            console.error('Failed to auto-download predictions file', e);
+          }
+        }
       }
       setHasData(true);
       // keep console log for debugging during development
@@ -241,25 +259,6 @@ export default function NasaDashboard() {
             <ModelComparison />
           </div>
 
-          {/* <div className="glass-panel panel-gradient">
-            <h3 className="h2">Sample rows</h3>
-            <div style={{ overflowX: 'auto' }}>
-              <table className="modal-table" style={{ marginTop: 8 }}>
-                <thead>
-                  <tr>
-                    {Object.keys(parsedData[0] || {}).slice(0, 8).map((k) => (<th key={k}>{k}</th>))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {parsedData.slice(0, 6).map((row, i) => (
-                    <tr key={i}>
-                      {Object.keys(parsedData[0]).slice(0, 8).map((k) => (<td key={k}>{row[k]}</td>))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div> */}
         </section>
         {showSyntax && (
           <SyntaxModal requestCloseSyntax={requestCloseSyntax} isClosing={isClosing} />
@@ -451,8 +450,11 @@ function PredictionCounts({ data }) {
   return (
     <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
       <div style={{ width: 220 }}>
-        <div style={{ height: 24, background: 'rgba(255,255,255,0.06)', borderRadius: 6, overflow: 'hidden' }}>
+        <div style={{ height: 24, background: 'rgba(255,255,255,0.06)', borderRadius: 6, overflow: 'hidden', display: 'flex' }}>
+          {/* Blue segment: candidates */}
           <div style={{ width: `${candPct}%`, height: '100%', background: 'linear-gradient(90deg,#3b82f6,#1c7be6)' }} />
+          {/* Red segment: false */}
+          <div style={{ width: `${falsPct}%`, height: '100%', background: 'linear-gradient(90deg,#ef4444,#dc2626)' }} />
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
           <small>candidates: {cand} ({candPct}%)</small>
@@ -476,7 +478,7 @@ function ModelComparison() {
   const models = [
     { name: 'Robovetter', precision: 0.95, time: 600, efficiency: 0.00158 },
     { name: 'AstroNet', precision: 0.98, time: 20, efficiency: 0.049 },
-    { name: 'IrregularityIA', precision: 0.96, time: 2, efficiency: 0.48 },
+    { name: 'IrregularityIA', precision: 0.96, time: 18, efficiency: 0.48 },
   ];
 
   // We will display precision as percentage and efficiency as relative bars
@@ -509,7 +511,7 @@ function ModelComparison() {
           {models.map(m => (
             <div key={m.name} style={{ flex: 1, textAlign: 'center' }}>
               <div style={{ height: `${(m.efficiency / maxEff) * 100}%`, background: m.name === 'IrregularityIA' ? '#06b6d4' : '#ef4444', borderRadius: 6 }} />
-              <div style={{ marginTop: 8 }}><small>{m.name}</small></div>
+              <div style={{ marginTop: 8, fontSize: 34 }}><small>{m.name}</small></div>
             </div>
           ))}
         </div>
