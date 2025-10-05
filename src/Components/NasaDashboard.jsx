@@ -11,25 +11,118 @@ export default function NasaDashboard() {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [hasData, setHasData] = useState(false);
+  const [parsedData, setParsedData] = useState(null); // array of objects from CSV
+
+  // simple CSV parser: returns array of objects using first row as headers
+  const parseCSV = (text) => {
+    const lines = text.trim().split(/\r?\n/).filter(Boolean);
+    if (!lines.length) return [];
+    const headers = lines[0].split(',').map(h => h.trim());
+    const rows = lines.slice(1).map(line => {
+      // split on commas but keep simple (doesn't support quoted commas)
+      const cols = line.split(',').map(c => c.trim());
+      const obj = {};
+      headers.forEach((h, i) => { obj[h] = cols[i] ?? ''; });
+      return obj;
+    });
+    return rows;
+  };
 
   const triggerUpload = () => inputRef.current?.click();
 
-  const handleFiles = (e) => {
+  const handleFiles = async (e) => {
     const f = Array.from(e.target.files || []);
     if (!f.length) return;
     setLoading(true);
-    // simulate a 10s API call (changed from 1.2s)
-    setTimeout(() => {
+
+    // enforce a minimum loading duration (ms)
+    const minDuration = 20000;
+    const start = Date.now();
+
+    // send the first selected file to the API endpoint as FormData
+    const apiUrl = 'https://api-irregularity-ac3e8a012b73.herokuapp.com/api/predict/from_csv';
+    const fileToSend = f[0];
+
+    try {
+      const form = new FormData();
+      form.append('file', fileToSend);
+
+      // simple timeout for the fetch (60s)
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        body: form,
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        throw new Error(`Server responded ${res.status} ${text}`);
+      }
+
+      // read body as text once, then try JSON.parse; otherwise parse as CSV
+      const rawText = await res.text();
+      const sanitized = rawText ? rawText.replace(/^\uFEFF/, '') : '';
+      let data;
+      let parsedAsCsv = false;
+      try {
+        data = JSON.parse(sanitized);
+      } catch {
+        data = parseCSV(sanitized);
+        parsedAsCsv = true;
+      }
+
+      // ensure minimum duration before updating UI
+      const elapsed = Date.now() - start;
+      const wait = Math.max(0, minDuration - elapsed);
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+
+      // append uploaded file meta (and parsed response if present) to file list
       setFiles((prev) => [
-        ...f.map((file, i) => ({
-          id: `${Date.now()}-${i}`,
-          name: file.name || `File ${i + 1}`,
-        })),
+        { id: `${Date.now()}-0`, name: fileToSend.name || `File 1`, response: data },
         ...prev,
       ]);
-      setLoading(false);
+      // if we have parsed CSV array, set parsedData to switch to visualization view
+      if (Array.isArray(data) && data.length) {
+        setParsedData(data);
+        // trigger automatic download of the raw CSV as predicciones.py
+        if (parsedAsCsv && sanitized) {
+          try {
+            // use CSV mime type and .csv extension
+            const blob = new Blob([sanitized], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'predicciones.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+          } catch (e) {
+            console.error('Failed to auto-download predictions file', e);
+          }
+        }
+      }
       setHasData(true);
-    }, 10000);
+      // keep console log for debugging during development
+      console.log('CSV uploaded, server response (parsed):', data);
+    } catch (err) {
+      // if an error happened, still wait the remaining minimum duration before clearing loading
+      const elapsed = Date.now() - start;
+      const wait = Math.max(0, minDuration - elapsed);
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+
+      console.error('Upload failed', err);
+      // minimal user feedback
+      alert('Upload failed: ' + (err.message || 'Network error'));
+    } finally {
+      setLoading(false);
+      // clear input so same file can be selected again
+      if (inputRef.current) inputRef.current.value = '';
+    }
   };
 
   const requestCloseSyntax = () => {
@@ -147,6 +240,35 @@ export default function NasaDashboard() {
     }
   };
 
+  // if parsed CSV is present, render the visualization view and return early
+  if (parsedData) {
+    return (
+      <main className="shell mb-10">
+        <section>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <h2 className="title">CSV Visualizations</h2>
+            <button className="btn-syntax" onClick={() => { setParsedData(null); setHasData(false); }} style={{ padding: '0.4rem 0.7rem', borderRadius: 6 }}>Back</button>
+          </div>
+
+          <div className="glass-panel panel-gradient" style={{ padding: 12, marginBottom: 12 }}>
+            <h3 className="h2">Prediction counts</h3>
+            <PredictionCounts data={parsedData} />
+          </div>
+
+          <div className="glass-panel panel-gradient" style={{ padding: 12, marginBottom: 12 }}>
+            <h3 className="h2">Model comparison</h3>
+            <ModelComparison />
+          </div>
+
+        </section>
+        {showSyntax && (
+          <SyntaxModal requestCloseSyntax={requestCloseSyntax} isClosing={isClosing} />
+        )}
+      </main>
+    );
+  }
+
+  // normal UI when not visualizing parsed CSV
   return (
     <main className="shell mb-10">
       {/* HEADER */}
@@ -195,17 +317,6 @@ export default function NasaDashboard() {
                 </span>
               </button>
 
-              {/* <a
-                className="btn-download"
-                href="/assets/datos_modelo.csv"
-                download="datos_modelo.csv"
-                role="button"
-                aria-label="Download template CSV"
-              >
-                <span className="icon download" aria-hidden="true" />
-                <span className="btn-title">Download template</span>
-                <span className="btn-sub">.csv</span>
-              </a> */}
             </div>
 
             <input
@@ -217,7 +328,6 @@ export default function NasaDashboard() {
               style={{ display: "none" }}
             />
           </div>
-          {/* <FileUpload /:> */}
           <div className="file-list" role="list" aria-label="Uploaded files">
             {(files.length ? files : ["File 4", "File 3", "File 2", "File 1"]).map(
               (it, idx) => {
@@ -321,5 +431,152 @@ export default function NasaDashboard() {
         <SyntaxModal requestCloseSyntax={requestCloseSyntax} isClosing={isClosing} />
       )}
     </main>
+  );
+}
+
+// small component to render counts of prediction column
+function PredictionCounts({ data }) {
+  const counts = data.reduce((acc, row) => {
+    const p = row.prediccion ?? row.prediction ?? row.prediccion?.trim?.();
+    const key = (p === '1' || p === '1.0' || p === 1) ? 'candidate' : 'false';
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+  const cand = counts.candidate || 0;
+  const fals = counts.false || 0;
+  const total = cand + fals || 1;
+  const candPct = Math.round((cand / total) * 100);
+  const falsPct = 100 - candPct;
+
+  // helper to decide if we can show internal label (avoid tiny text)
+  const showLabelInSegment = (pct) => pct >= 12;
+
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20, width: '100%' }}>
+      <div style={{ width: 420, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ width: '100%', background: 'linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))', padding: 12, borderRadius: 10, boxShadow: '0 6px 18px rgba(2,6,23,0.45)' }}>
+          <div style={{ height: 28, background: 'rgba(255,255,255,0.04)', borderRadius: 8, overflow: 'hidden', display: 'flex', alignItems: 'center' }}>
+            {/* Blue segment: candidates */}
+            <div
+              style={{
+                width: `${candPct}%`,
+                height: '100%',
+                background: 'linear-gradient(90deg,#3b82f6,#1c7be6)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'width 450ms ease',
+                color: '#fff',
+                fontWeight: 600,
+                fontSize: 12,
+              }}
+            >
+              {showLabelInSegment(candPct) ? `${candPct}%` : null}
+            </div>
+            {/* Red segment: false */}
+            <div
+              style={{
+                width: `${falsPct}%`,
+                height: '100%',
+                background: 'linear-gradient(90deg,#ef4444,#dc2626)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'width 450ms ease',
+                color: '#fff',
+                fontWeight: 600,
+                fontSize: 12,
+              }}
+            >
+              {showLabelInSegment(falsPct) ? `${falsPct}%` : null}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, width: '100%' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span style={{ width: 10, height: 10, background: 'linear-gradient(90deg,#3b82f6,#1c7be6)', borderRadius: 3, display: 'inline-block' }} />
+              <small style={{ color: '#dbeafe' }}>candidates: {cand} ({candPct}%)</small>
+            </div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span style={{ width: 10, height: 10, background: 'linear-gradient(90deg,#ef4444,#dc2626)', borderRadius: 3, display: 'inline-block' }} />
+              <small style={{ color: '#fee2e2' }}>false: {fals} ({falsPct}%)</small>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ marginTop: 12, width: '100%', display: 'flex', justifyContent: 'center' }}>
+          
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Model comparison component (Precision and relative efficiency)
+function ModelComparison() {
+  const models = [
+    { name: 'Robovetter', precision: 0.95, time: 600, efficiency: 0.00158 },
+    { name: 'AstroNet', precision: 0.98, time: 20, efficiency: 0.049 },
+    { name: 'IrregularityIA', precision: 0.96, time: 18, efficiency: 0.48 },
+  ];
+
+  // We will display precision as percentage and efficiency as relative bars
+  const maxPrecision = Math.max(...models.map(m => m.precision));
+  const maxEff = Math.max(...models.map(m => m.efficiency));
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 12 }}>
+        {models.map(m => (
+          <div key={m.name} style={{ flex: 1, padding: 8, borderRadius: 8, background: 'rgba(255,255,255,0.02)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong>{m.name}</strong>
+              <small>{Math.round(m.precision * 100)}%</small>
+            </div>
+            <div style={{ height: 10, background: 'rgba(255,255,255,0.04)', borderRadius: 6, marginTop: 8 }}>
+              <div style={{ width: `${(m.precision / maxPrecision) * 100}%`, height: '100%', background: m.name === 'IrregularityIA' ? 'linear-gradient(90deg,#06b6d4,#3b82f6)' : '#7c3aed' }} />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
+              <small>Time: {m.time}s</small>
+              <small>Eff: {m.efficiency}</small>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <h4 style={{ margin: '6px 0' }}>Relative efficiency (bigger = better)</h4>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', height: 140 }}>
+          {models.map(m => (
+            <div key={m.name} style={{ flex: 1, textAlign: 'center' }}>
+              <div style={{ height: `${(m.efficiency / maxEff) * 100}%`, background: m.name === 'IrregularityIA' ? '#06b6d4' : '#d33df5', borderRadius: 6 }} />
+              <div style={{ marginTop: 8, fontSize: 34 }}>
+                <small style={{
+                  display: 'inline-block',
+                  background: m.name === 'IrregularityIA'
+                    ? 'linear-gradient(90deg,#06b6d4,#3b82f6)'
+                    : 'linear-gradient(90deg,#e39df2,#d33df5)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                  position: 'relative',
+                  fontWeight: 700,
+                  textShadow: '0 2px 8px rgba(0,0,0,0.45)'
+                }}>
+                  {/* subtle textured overlay */}
+                  <span style={{
+                    backgroundImage: 'repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0 2px, rgba(255,255,255,0) 2px 6px)',
+                    WebkitBackgroundClip: 'text',
+                    backgroundClip: 'text',
+                    color: 'transparent',
+                    display: 'inline-block'
+                  }}>{m.name}</span>
+                </small>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
