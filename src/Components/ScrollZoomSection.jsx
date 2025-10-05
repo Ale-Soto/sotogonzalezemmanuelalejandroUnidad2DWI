@@ -1,6 +1,7 @@
 
 import React, { useEffect, useRef } from "react";
 import NasaDashboard from './NasaDashboard';
+import AboutUs from './AboutUs';
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Stars from "./Stars";
@@ -50,8 +51,9 @@ const ScrollZoomSection = () => {
       <div className="image-container">
         <img src="https://assets-global.website-files.com/63ec206c5542613e2e5aa784/643312a6bc4ac122fc4e3afa_main%20home.webp" alt="image" />
       </div>
-      <div className="content">
-        <div className="hero-content">
+      <div className="content mb-20">
+        <div className="hero-content mb-10">
+          {/* <AboutUs /> */}
          <NasaDashboard />
         </div>
       </div>
